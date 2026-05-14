@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Movie Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #111;
+            color: #fff;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .add { background: green; color: white; }
+        .update { background: orange; color: white; }
+        .delete { background: red; color: white; }
+
+        .card {
+            background: #222;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        img {
+            width: 120px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎬 Movie Admin Dashboard</h1>
+
+<!-- FORM -->
+<div class="card">
+    <input id="id" placeholder="ID">
+    <input id="title" placeholder="Title">
+    <input id="image" placeholder="Image URL">
+    <input id="releaseDate" placeholder="Release Date">
+    <input id="language" placeholder="Language">
+    <input id="year" placeholder="Year">
+    <input id="category" placeholder="Category">
+    <input id="duration" placeholder="Duration">
+    <input id="director" placeholder="Director">
+    <input id="starring" placeholder="Starring">
+    <textarea id="story" placeholder="Story"></textarea>
+    <input id="video360" placeholder="360p URL">
+    <input id="video720" placeholder="720p URL">
+    <input id="video1080" placeholder="1080p URL">
+
+    <button class="add" onclick="addMovie()">ADD</button>
+    <button class="update" onclick="updateMovie()">UPDATE</button>
+</div>
+
+<hr>
+
+<!-- SEARCH -->
+<input id="search" placeholder="Search by title..." onkeyup="searchMovie()">
+
+<!-- MOVIE LIST -->
+<div id="movies"></div>
+
+<script>
+const API = "http://localhost:8080/api/movies";
+
+let allMovies = [];
+
+function loadMovies() {
+    fetch(API)
+    .then(res => res.json())
+    .then(data => {
+        allMovies = data;
+        displayMovies(data);
+    });
+}
+
+function displayMovies(data) {
+    let html = "";
+    data.forEach(m => {
+        html += `
+        <div class="card">
+            <h3>${m.title}</h3>
+            <img src="${m.image}"><br><br>
+            <b>Year:</b> ${m.year} <br>
+            <b>Director:</b> ${m.director} <br>
+            <button onclick='editMovie(${JSON.stringify(m)})'>Edit</button>
+            <button class="delete" onclick="deleteMovie(${m.id})">Delete</button>
+        </div>`;
+    });
+    document.getElementById("movies").innerHTML = html;
+}
+
+function getFormData() {
+    return {
+        id: document.getElementById("id").value,
+        title: document.getElementById("title").value,
+        image: document.getElementById("image").value,
+        releaseDate: document.getElementById("releaseDate").value,
+        language: document.getElementById("language").value,
+        year: document.getElementById("year").value,
+        category: document.getElementById("category").value,
+        duration: document.getElementById("duration").value,
+        director: document.getElementById("director").value,
+        starring: document.getElementById("starring").value,
+        story: document.getElementById("story").value,
+        video360: document.getElementById("video360").value,
+        video720: document.getElementById("video720").value,
+        video1080: document.getElementById("video1080").value
+    };
+}
+
+function addMovie() {
+    fetch(API, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(getFormData())
+    }).then(() => {
+        loadMovies();
+        clearForm();
+    });
+}
+
+function updateMovie() {
+    let id = document.getElementById("id").value;
+
+    fetch(API + "/" + id, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(getFormData())
+    }).then(() => {
+        loadMovies();
+        clearForm();
+    });
+}
+
+function deleteMovie(id) {
+    fetch(API + "/" + id, {
+        method: "DELETE"
+    }).then(() => loadMovies());
+}
+
+function editMovie(m) {
+    document.getElementById("id").value = m.id;
+    document.getElementById("title").value = m.title;
+    document.getElementById("image").value = m.image;
+    document.getElementById("releaseDate").value = m.releaseDate;
+    document.getElementById("language").value = m.language;
+    document.getElementById("year").value = m.year;
+    document.getElementById("category").value = m.category;
+    document.getElementById("duration").value = m.duration;
+    document.getElementById("director").value = m.director;
+    document.getElementById("starring").value = m.starring;
+    document.getElementById("story").value = m.story;
+    document.getElementById("video360").value = m.video360;
+    document.getElementById("video720").value = m.video720;
+    document.getElementById("video1080").value = m.video1080;
+}
+
+function searchMovie() {
+    let text = document.getElementById("search").value.toLowerCase();
+    let filtered = allMovies.filter(m => m.title.toLowerCase().includes(text));
+    displayMovies(filtered);
+}
+
+function clearForm() {
+    document.querySelectorAll("input, textarea").forEach(e => e.value = "");
+}
+
+loadMovies();
+</script>
+
+</body>
+</html>
